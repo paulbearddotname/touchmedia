@@ -1,5 +1,5 @@
-# touchphotosandvideos
+# Touch Media
 
 ## Install
 
-    sudo install touchphotosandvideos /usr/local/bin/
+    sudo install touchmedia /usr/local/bin/
