@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+
+# Exit on the first failing command
+set -e
+
+not ()
+{
+    ! "$@"
+}
+
+cd -- "$(dirname -- "$0")"
+
+if [[ "${IN_CONTAINER:-1}" -ne 0 ]] # Not running in a container
+then
+    ./lint
+fi
+
+T=$(mktemp -d -- "${TMPDIR:-/tmp}/$(basename -- "$0").XXXXXX")
+
+_trap ()
+{
+    rm -rf -- "${T:?}"
+}
+trap _trap EXIT
+
+trap 'echo "Error on line $LINENO." >&2' ERR
+
+TOUCHMEDIA=${PWD:?}/touchmedia
+
+echo 'Testing with -h, an unknown option, no SRC, an empty SRC, and a missing SRC' >&2
+
+./touchmedia -h 2>/dev/null
+not ./touchmedia -x "${T:?}"
+not ./touchmedia
+not ./touchmedia ''
+not ./touchmedia "${T:?}/missing"
+
+echo >&2
+echo 'Testing with dated, undated, and awkward file names' >&2
+
+CRAZY_FILENAME='~`!@#$%^&*()-_=+[{]}'\\'|;:'"'"'",<.>? '
+mkdir --                      "${T:?}/src" \
+                              "${T:?}/src/-hyphen" \
+                              "${T:?}/src/2020-01-01 Directory.jpg"
+echo '' >"${T:?}/src/2020-01-01 Wrong.jpg"
+echo '' >"${T:?}/src/2020-01-01 Right.JPG"
+echo '' >"${T:?}/src/2020-01-01 Upper.HEIC"
+echo '' >"${T:?}/src/2020-01-01 Other.txt"
+echo '' >"${T:?}/src/Undated.jpg"
+echo '' >"${T:?}/src/-hyphen/2020-01-01 ${CRAZY_FILENAME:?}.mp4"
+touch -t 201912312359.00 -- "${T:?}/src/2020-01-01 Wrong.jpg" \
+                            "${T:?}/src/2020-01-01 Upper.HEIC" \
+                            "${T:?}/src/2020-01-01 Other.txt" \
+                            "${T:?}/src/Undated.jpg" \
+                            "${T:?}/src/-hyphen/2020-01-01 ${CRAZY_FILENAME:?}.mp4" \
+                            "${T:?}/src/2020-01-01 Directory.jpg"
+touch -t 202001011234.56 -- "${T:?}/src/2020-01-01 Right.JPG"
+
+OUT=$(./touchmedia -d "${T:?}/src")
+echo "${OUT?}" >&2
+
+[[ $(grep -c '' <<<"${OUT?}") -eq 9 ]]
+[[ "${OUT?}" == *"${T:?}/src/2020-01-01 Wrong.jpg
+    201912312359.00
+    202001010000.00"* ]]
+[[ "${OUT?}" == *"${T:?}/src/2020-01-01 Upper.HEIC
+    201912312359.00
+    202001010000.00"* ]]
+[[ "${OUT?}" == *"${T:?}/src/-hyphen/2020-01-01 ${CRAZY_FILENAME:?}.mp4
+    201912312359.00
+    202001010000.00"* ]]
+
+echo >&2
+echo 'Testing that -d makes no changes' >&2
+
+OUT_AGAIN=$(./touchmedia -d "${T:?}/src")
+[[ "${OUT_AGAIN?}" == "${OUT?}" ]]
+
+echo >&2
+echo 'Testing with a SRC that starts with -' >&2
+
+OUT_HYPHEN=$(cd -- "${T:?}/src" && "${TOUCHMEDIA:?}" -d -- -hyphen)
+[[ "${OUT_HYPHEN?}" == "./-hyphen/2020-01-01 ${CRAZY_FILENAME:?}.mp4
+    201912312359.00
+    202001010000.00" ]]
+
+echo >&2
+echo 'Testing without GNU find' >&2
+
+# Exported so that touchmedia calls it in place of gfind.
+# shellcheck disable=SC2329
+gfind () { ! :; } #disable gfind
+export -f gfind
+
+OUT_STAT=$(./touchmedia -d "${T:?}/src")
+[[ "$(sort <<<"${OUT_STAT?}")" == "$(sort <<<"${OUT?}")" ]]
+
+unset -f gfind
+
+echo >&2
+echo 'Testing that the changes are made' >&2
+
+OUT_TOUCH=$(./touchmedia "${T:?}/src")
+[[ "${OUT_TOUCH?}" == "${OUT?}" ]]
+
+OUT_TOUCHED=$(./touchmedia -d "${T:?}/src")
+[[ ! "${OUT_TOUCHED?}" ]]
+
+trap - ERR
+
+echo >&2
+echo "All tests passed." >&2
+
+CONTAINER=()
+if [[ "${IN_CONTAINER:-1}" -ne 0 ]] # Not running in a container
+then
+    if container system status >/dev/null 2>&1 # macOS container
+    then
+        CONTAINER=(container)
+    elif podman info >/dev/null 2>&1 # Podman
+    then
+        CONTAINER=(podman)
+    elif docker info >/dev/null 2>&1 # Docker
+    then
+        CONTAINER=(docker)
+    fi
+fi
+
+if [[ ${#CONTAINER[@]} -gt 0 ]]
+then
+    echo >&2
+    echo "Re-running in Debian container." >&2
+    "${CONTAINER[@]}" run --rm -e IN_CONTAINER=0 -v "${PWD:?}":/wd -w /wd docker.io/library/debian ./"$(basename -- "$0")" # Run in a container
+fi

@@ -1,51 +1,148 @@
 #!/usr/bin/env bash
 
-set -e
+# Copyright (c) 2026 Paul Beard. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+# ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+# ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+# OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+# HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+# LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+# OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+# SUCH DAMAGE.
 
-DRYRUN=1 #false
+# Exit on the first failing command
+set -e
+# Fail a pipeline if any stage fails, not just the last one
+set -o pipefail
+
+usage ()
+{
+    local SCRIPT_NAME
+
+    SCRIPT_NAME=$(basename -- "$0")
+
+    echo "touchmedia version 1.0.0
+Copyright (c) 2026 Paul Beard.
+Website: paulbeard.name
+
+touchmedia sets the modification time of photos and videos named YYYY-MM-DD *.EXT to the date in their name.
+
+Usage: ${SCRIPT_NAME:?} [-h] [-d] SRC...
+
+Options:
+ -h  show this help
+ -d  show the changes without making them
+ SRC file or directory to search
+
+Examples:
+  Show the changes for the Pictures directory
+    ${SCRIPT_NAME:?} -d ~/Pictures" >&2
+}
+
+declare -i DRY_RUN=1 #false
 while getopts hd OPT
 do
     case "${OPT?}" in
-        h)
-            usage
-            exit 0
-            ;;
         d)
-            DRYRUN=0 #true
+            DRY_RUN=0 #true
             ;;
         *)
             usage
-            exit 1
+            [[ "${OPT?}" == h ]]
+            exit
             ;;
     esac
 done
-
 shift $((OPTIND-1))
 
-find -- "$@" \
-    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.mp4' -o  \
-    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.mov' -o  \
-    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.mpg' -o  \
-    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.360' -o  \
-    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.jpg' -o  \
-    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.jpeg' -o  \
-    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.png' -o  \
-    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.heic' |
-while read -r P
+if [[ $# -lt 1 ]]
+then
+    usage
+    exit 1
+fi
+
+SRCS=()
+for SRC in "$@"
 do
-    F=$(basename -- "${P:?}") &&
-    D=${F:0:4}${F:5:2}${F:8:2}0000.00 &&
-    S=$(stat -f '%Sm' -t '%Y%m%d%H%M.%S' "${P:?}") &&
-
-    if [[ "${S:0:8}" != "${D:0:8}" ]]
+    if [[ ! "${SRC?}" ]]
     then
-        echo "${P:?}"
-        echo "    ${S:?}"
-        echo "    ${D:?}"
+        usage
+        exit 1
+    fi
 
-        if [[ ${DRYRUN:?} -ne 0 ]]
+    if [[ "${SRC:?}" == -* ]]
+    then
+        SRC=./${SRC:?}
+    fi
+
+    if [[ ! -e "${SRC:?}" ]]
+    then
+        echo "${SRC:?} not found" >&2
+        exit 1
+    fi
+
+    SRCS+=("${SRC:?}")
+done
+
+if find . -quit -printf '' 2>/dev/null # GNU find
+then
+    findw ()
+    {
+        # 202001010000.00.0000000000 -> 202001010000.00
+        find -- "$@" -printf '%TY%Tm%Td%TH%TM.%TS\t%p\n' | sed -E 's/^([0-9]{12}\.[0-9]{2})[0-9.]*/\1/'
+    }
+elif gfind . -quit -printf '' 2>/dev/null # GNU find
+then
+    findw ()
+    {
+        # 202001010000.00.0000000000 -> 202001010000.00
+        gfind -- "$@" -printf '%TY%Tm%Td%TH%TM.%TS\t%p\n' | sed -E 's/^([0-9]{12}\.[0-9]{2})[0-9.]*/\1/'
+    }
+else # Slow find, BSD stat
+    findw ()
+    {
+        find -- "$@" -exec stat -f '%Sm%t%N' -t '%Y%m%d%H%M.%S' {} +
+    }
+fi
+
+# Photos and videos named YYYY-MM-DD *.EXT -> mtime, path
+findw "${SRCS[@]}" -type f \( \
+    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.mp4' -o \
+    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.mov' -o \
+    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.mpg' -o \
+    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.360' -o \
+    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.jpg' -o \
+    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.jpeg' -o \
+    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.png' -o \
+    -iname '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] *.heic' \) |
+
+while IFS=$'\t' read -r OLD_MTIME SRC
+do
+    NAME=$(basename -- "${SRC:?}")
+    NEW_MTIME=${NAME:0:4}${NAME:5:2}${NAME:8:2}0000.00
+
+    if [[ "${OLD_MTIME:0:8}" != "${NEW_MTIME:0:8}" ]]
+    then
+        echo "${SRC:?}"
+        echo "    ${OLD_MTIME:?}"
+        echo "    ${NEW_MTIME:?}"
+
+        if [[ "${DRY_RUN:?}" -ne 0 ]] # Not a dry run
         then
-            touch -c -m -t "${D:?}" "${P:?}"
+            touch -c -m -t "${NEW_MTIME:?}" -- "${SRC:?}"
         fi
     fi
 done
