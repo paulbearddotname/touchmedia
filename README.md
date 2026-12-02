@@ -17,9 +17,15 @@ https://paulbeard.name
 
 ## Install
 
+Install the tool, and its man page:
+
 ```bash
 sudo install touchmedia /usr/local/bin/
+sudo install -d /usr/local/share/man/man1/
+sudo install -m 644 touchmedia.1 /usr/local/share/man/man1/
 ```
+
+Then `man touchmedia` shows the manual.
 
 ## Help
 

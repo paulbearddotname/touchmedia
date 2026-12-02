@@ -1,0 +1,47 @@
+.TH TOUCHMEDIA 1 2026-12-02 "touchmedia 1.0.0" "User Commands"
+.SH NAME
+touchmedia \- set the modification time of dated photos and videos to the date
+in their name
+.SH SYNOPSIS
+.B touchmedia
+.RB [ \-h ]
+.RB [ \-d ]
+.IR SRC ...
+.SH DESCRIPTION
+\fBtouchmedia\fR sets the modification time of photos and videos named
+\fBYYYY\-MM\-DD *.EXT\fR to the date in their name.
+.PP
+Files whose modification time is already on that date are left alone.
+Others are set to midnight at the start of that date.
+The extensions are \fB.mp4\fR, \fB.mov\fR, \fB.mpg\fR, \fB.360\fR, \fB.jpg\fR,
+\fB.jpeg\fR, \fB.png\fR and \fB.heic\fR, in any case.
+.PP
+For each file that is changed, the path is printed, then the old and the new
+modification time.
+.SH OPTIONS
+.TP
+.B \-h
+Show this help.
+.TP
+.B \-d
+Show the changes without making them.
+.TP
+.I SRC
+File or directory to search.
+.SH EXAMPLES
+Show the changes for the Pictures directory:
+.PP
+.RS
+.nf
+touchmedia \-d ~/Pictures
+.fi
+.RE
+.SH BUGS
+File names that contain a newline are not supported.
+.SH AUTHOR
+Paul Beard.
+.UR https://paulbeard.name
+.UE
+.SH COPYRIGHT
+Copyright (c) 2026 Paul Beard.
+BSD 2\-Clause licence.
