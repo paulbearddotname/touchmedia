@@ -53,6 +53,10 @@ Examples:
 
 - File names that contain a newline are not supported.
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## Test
 
 ```bash
