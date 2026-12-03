@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Exit on the first failing command
+# Exit on the first failing command. bash 3.2 ignores a failing [[ ]], so each check ends with || exit.
 set -e
 
 not ()
@@ -59,22 +59,22 @@ touch -t 202001011234.56 -- "${T:?}/src/2020-01-01 Right.JPG"
 OUT=$(./touchmedia -d "${T:?}/src")
 echo "${OUT?}" >&2
 
-[[ $(grep -c '' <<<"${OUT?}") -eq 9 ]]
+[[ $(grep -c '' <<<"${OUT?}") -eq 9 ]] || exit
 [[ "${OUT?}" == *"${T:?}/src/2020-01-01 Wrong.jpg
     201912312359.00
-    202001010000.00"* ]]
+    202001010000.00"* ]] || exit
 [[ "${OUT?}" == *"${T:?}/src/2020-01-01 Upper.HEIC
     201912312359.00
-    202001010000.00"* ]]
+    202001010000.00"* ]] || exit
 [[ "${OUT?}" == *"${T:?}/src/-hyphen/2020-01-01 ${CRAZY_FILENAME:?}.mp4
     201912312359.00
-    202001010000.00"* ]]
+    202001010000.00"* ]] || exit
 
 echo >&2
 echo 'Testing that -d makes no changes' >&2
 
 OUT_AGAIN=$(./touchmedia -d "${T:?}/src")
-[[ "${OUT_AGAIN?}" == "${OUT?}" ]]
+[[ "${OUT_AGAIN?}" == "${OUT?}" ]] || exit
 
 echo >&2
 echo 'Testing with a SRC that starts with -' >&2
@@ -82,7 +82,7 @@ echo 'Testing with a SRC that starts with -' >&2
 OUT_HYPHEN=$(cd -- "${T:?}/src" && "${TOUCHMEDIA:?}" -d -- -hyphen)
 [[ "${OUT_HYPHEN?}" == "./-hyphen/2020-01-01 ${CRAZY_FILENAME:?}.mp4
     201912312359.00
-    202001010000.00" ]]
+    202001010000.00" ]] || exit
 
 echo >&2
 echo 'Testing without GNU find' >&2
@@ -93,7 +93,7 @@ gfind () { ! :; } #disable gfind
 export -f gfind
 
 OUT_STAT=$(./touchmedia -d "${T:?}/src")
-[[ "$(sort <<<"${OUT_STAT?}")" == "$(sort <<<"${OUT?}")" ]]
+[[ "$(sort <<<"${OUT_STAT?}")" == "$(sort <<<"${OUT?}")" ]] || exit
 
 unset -f gfind
 
@@ -101,10 +101,10 @@ echo >&2
 echo 'Testing that the changes are made' >&2
 
 OUT_TOUCH=$(./touchmedia "${T:?}/src")
-[[ "${OUT_TOUCH?}" == "${OUT?}" ]]
+[[ "${OUT_TOUCH?}" == "${OUT?}" ]] || exit
 
 OUT_TOUCHED=$(./touchmedia -d "${T:?}/src")
-[[ ! "${OUT_TOUCHED?}" ]]
+[[ ! "${OUT_TOUCHED?}" ]] || exit
 
 trap - ERR
 
