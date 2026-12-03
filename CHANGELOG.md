@@ -6,6 +6,7 @@ All notable changes to touchmedia are listed here, newest first.
 
 ### Added
 
+- `make install` installs the tool and its man page, and `make uninstall` removes them. Set `PREFIX` to install somewhere other than `/usr/local`.
 - A `touchmedia.1` man page.
 
 ## 1.0.0 - 2026-11-14
