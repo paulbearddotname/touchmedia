@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <title>touchmedia: set the modification time of photos and videos to the date in their name</title>
+
+    <rect width="1200" height="630" fill="#fbf8f6"/>
+
+    <text x="80" y="104" font-size="64" font-weight="bold" fill="#9a0606">touchmedia</text>
+    <text x="82" y="146" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="24" fill="#555555">Set each photo and video’s modification time to the date in its name.</text>
+
+    <!-- Files, and their modification times before and after. -->
+    <g font-size="18">
+        <rect x="80" y="182" width="1040" height="262" rx="10" fill="#ffffff" stroke="#e4ddd8" stroke-width="2"/>
+        <g font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#9a9590">
+            <text x="108" y="222">Name</text>
+            <text x="560" y="222">Modified</text>
+            <text x="840" y="222">After</text>
+        </g>
+        <line x1="96" y1="240" x2="1104" y2="240" stroke="#eee8e4" stroke-width="2"/>
+
+        <text x="108" y="280" fill="#333333"><tspan font-weight="bold" fill="#9a0606">2019-07-14</tspan> Beach.jpg</text>
+        <text x="560" y="280" fill="#9a9590">2024-03-02 18:41</text>
+        <text x="840" y="280" font-weight="bold" fill="#9a0606">2019-07-14 00:00</text>
+
+        <text x="108" y="326" fill="#333333"><tspan font-weight="bold" fill="#9a0606">2021-12-25</tspan> Morning.MOV</text>
+        <text x="560" y="326" fill="#333333">2021-12-25 08:13</text>
+        <text x="840" y="326" font-family="-apple-system, Helvetica, Arial, sans-serif" fill="#9a9590">already on that date</text>
+
+        <text x="108" y="372" fill="#333333"><tspan font-weight="bold" fill="#9a0606">2023-05-01</tspan> Hike.heic</text>
+        <text x="560" y="372" fill="#9a9590">2025-01-09 11:20</text>
+        <text x="840" y="372" font-weight="bold" fill="#9a0606">2023-05-01 00:00</text>
+
+        <text x="108" y="418" fill="#9a9590">Shopping list.txt</text>
+        <text x="560" y="418" fill="#9a9590">2026-11-30 17:02</text>
+        <text x="840" y="418" font-family="-apple-system, Helvetica, Arial, sans-serif" fill="#9a9590">not a dated photo or video</text>
+
+        <g fill="none" stroke="#9a0606" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M772 274 H808 M800 267 L808 274 L800 281"/>
+            <path d="M772 366 H808 M800 359 L808 366 L800 373"/>
+        </g>
+    </g>
+
+    <!-- Extensions. -->
+    <g font-size="18" fill="#ffffff" text-anchor="middle">
+        <rect x="80" y="476" width="116" height="52" rx="8" fill="#3b6ea8"/>
+        <rect x="212" y="476" width="116" height="52" rx="8" fill="#3b6ea8"/>
+        <rect x="344" y="476" width="116" height="52" rx="8" fill="#3b6ea8"/>
+        <rect x="476" y="476" width="116" height="52" rx="8" fill="#3b6ea8"/>
+        <rect x="608" y="476" width="116" height="52" rx="8" fill="#4a8a5a"/>
+        <rect x="740" y="476" width="116" height="52" rx="8" fill="#4a8a5a"/>
+        <rect x="872" y="476" width="116" height="52" rx="8" fill="#4a8a5a"/>
+        <rect x="1004" y="476" width="116" height="52" rx="8" fill="#4a8a5a"/>
+        <text x="138" y="508">.mp4</text>
+        <text x="270" y="508">.mov</text>
+        <text x="402" y="508">.mpg</text>
+        <text x="534" y="508">.360</text>
+        <text x="666" y="508">.jpg</text>
+        <text x="798" y="508">.jpeg</text>
+        <text x="930" y="508">.png</text>
+        <text x="1062" y="508">.heic</text>
+    </g>
+
+    <!-- Legend. -->
+    <g font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="18" fill="#555555">
+        <text x="80" y="580"><tspan font-weight="bold" fill="#222222">Extensions</tspan>: videos and photos, in any case</text>
+        <text x="80" y="608">Files are set to midnight at the start of the date. <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#222222">touchmedia -d</tspan> shows the changes without making them.</text>
+    </g>
+</svg>

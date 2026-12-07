@@ -6,6 +6,8 @@ Files whose modification time is already on that date are left alone.
 Others are set to midnight at the start of that date.
 The extensions are `.mp4`, `.mov`, `.mpg`, `.360`, `.jpg`, `.jpeg`, `.png` and `.heic`, in any case.
 
+![touchmedia: set the modification time of photos and videos to the date in their name](touchmedia.svg)
+
 ## Website
 
 https://paulbeard.name
