@@ -33,7 +33,7 @@ To remove the tool and its man page, run `sudo make uninstall`.
 
 ```text
 $ touchmedia -h
-touchmedia version 1.0.0
+touchmedia version 1.1.0
 Copyright (c) 2026 Paul Beard.
 Website: paulbeard.name
 
