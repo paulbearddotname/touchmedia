@@ -4,6 +4,16 @@ All notable changes to touchmedia are listed here, newest first.
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-07
+
+### Changed
+
+- File listing works with BusyBox `find` and `stat`, and with GNU `stat` without GNU `find`, so `touchmedia` runs on Alpine with nothing but bash.
+
+### Fixed
+
+- Without a supported `find` or `stat`, `touchmedia` stops with `No supported find or stat found`. It used to try BSD `stat` anyway, and fail with its errors.
+
 ## 1.1.0 - 2026-12-07
 
 ### Added

@@ -33,7 +33,7 @@ To remove the tool and its man page, run `sudo make uninstall`.
 
 ```text
 $ touchmedia -h
-touchmedia version 1.1.0
+touchmedia version 1.2.0
 Copyright (c) 2026 Paul Beard.
 Website: paulbeard.name
 
@@ -69,7 +69,7 @@ See [SECURITY.md](SECURITY.md) to report a security problem.
 ./test
 ```
 
-The tests run `./lint` and then the tests on this machine, and again in a Debian container when Podman, Docker or the macOS `container` tool is running.
+The tests run `./lint` and then the tests on this machine, and again in Debian, Ubuntu, Fedora and Alpine containers when Podman, Docker or the macOS `container` tool is running. In Alpine they run twice: with GNU `find` installed, and with only BusyBox's own commands. Each test also runs with GNU `find` turned off.
 
 ## Licence
 
