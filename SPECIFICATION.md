@@ -36,6 +36,30 @@ Directories whose names match are ignored.
 
 A `SRC` starting with `-` is treated as a relative path, not as an option.
 
+## Usage text
+
+The usage text is exactly this, where `<version>` is the tool's version, as `X.Y.Z`.
+Wherever the tool's name follows `Usage:`, or starts an example's command, it is the name the script was run as, without its directory.
+
+```text
+touchmedia version <version>
+Copyright (c) 2026 Paul Beard.
+Website: paulbeard.name
+
+touchmedia sets the modification time of photos and videos named YYYY-MM-DD *.EXT to the date in their name.
+
+Usage: touchmedia [-h] [-d] SRC...
+
+Options:
+ -h  show this help
+ -d  show the changes without making them
+ SRC file or directory to search
+
+Examples:
+  Show the changes for the Pictures directory
+    touchmedia -d ~/Pictures
+```
+
 ## Validation
 
 Validation happens before anything is changed.
@@ -45,6 +69,9 @@ Each failure prints a message to standard error and exits with a non-zero status
 | --- | --- |
 | Unknown option, no `SRC`, or an empty `SRC` | the usage text |
 | A `SRC` that does not exist | `<SRC> not found` |
+| No supported way to list files is available | `No supported find or stat found` |
+
+A `SRC` that is a symbolic link to something missing does not exist.
 
 ## Behaviour
 
@@ -66,6 +93,8 @@ For each media file:
 4. Otherwise the modification time is set to 00:00:00 local time on the name date.
    With `-d`, nothing is changed.
 
+Each change is reported before it is made, so one that fails is still reported.
+
 Only the modification time changes.
 The access time, content, name and other attributes are left alone.
 A file is never created.
@@ -85,6 +114,7 @@ PATH
 - `NEW`: the new modification time, as `YYYYMMDD0000.00`.
 
 Files are reported in the order the search finds them, which is not sorted.
+Each change is reported before it is made, so one that fails is still reported.
 
 ### Exit status
 
